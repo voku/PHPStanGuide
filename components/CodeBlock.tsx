@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { Copy, Check, Play, ExternalLink, Info } from 'lucide-react';
 import { ReactNode } from 'react';
+import { getRunnableCode } from '../runnableCode';
 
 interface CodeBlockProps {
   code: string;
+  language: string;
+  setup: string | undefined;
   label?: string;
   explanation?: ReactNode;
   playgroundUrl?: string;
   className?: string;
 }
 
-const CodeBlock: React.FC<CodeBlockProps> = ({ code, label, explanation, playgroundUrl, className = '' }) => {
+const CodeBlock: React.FC<CodeBlockProps> = ({ code, language, setup, label, explanation, playgroundUrl, className = '' }) => {
   const [showExplanation, setShowExplanation] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -30,13 +33,8 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code, label, explanation, playgro
   const finalPlaygroundUrl = getPlaygroundLink();
 
   const handlePlaygroundClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    // Auto-copy code when opening playground, ensuring it starts with <?php
-    const cleanCode = code.trim();
-    const runnableCode = cleanCode.startsWith('<?php') 
-      ? cleanCode 
-      : `<?php\n\n${cleanCode}`;
-    
-    navigator.clipboard.writeText(runnableCode);
+    // Auto-copy code when opening playground, starting with <?php and the declarations it needs
+    navigator.clipboard.writeText(getRunnableCode(code, setup));
     
     // Show confirmation dialog before opening the playground
     e.preventDefault();
@@ -51,7 +49,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code, label, explanation, playgro
 
   return (
     <div className={`relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0d1117] my-8 shadow-sm group ${className}`}>
-      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161b22]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161b22]">
         <div className="flex items-center gap-2">
           <div className="flex gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
@@ -62,7 +60,9 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code, label, explanation, playgro
         </div>
         
         <div className="flex items-center gap-2">
-           <a
+          {/* The playground only runs PHP */}
+          {language === 'php' && (
+            <a
               href={finalPlaygroundUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -73,6 +73,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code, label, explanation, playgro
               Run
               <ExternalLink size={10} className="opacity-50" />
             </a>
+          )}
 
           <button 
             onClick={copyToClipboard}
@@ -116,7 +117,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code, label, explanation, playgro
               <div key={i} className="table-row">
                 <span className="table-cell select-none text-slate-300 dark:text-slate-700 text-right pr-4 w-8 user-select-none">{i + 1}</span>
                 <span className="table-cell whitespace-pre">
-                  {line.split(/(\/\*[\s\S]*?\*\/|\/\/.*|@\w+(?:-[a-z]+)*|'.*?'|".*?"|\b(?:function|return|class|extends|implements|interface|public|private|protected|static|var|const|true|false|null|array|list|string|int|bool|void|mixed)\b)/g).map((token, j) => {
+                  {line.split(/(\w+:\/\/\S+|\/\*[\s\S]*?\*\/|\/\/.*|@\w+(?:-[a-z]+)*|'.*?'|".*?"|\b(?:function|return|class|extends|implements|interface|public|private|protected|static|var|const|true|false|null|array|list|string|int|bool|void|mixed)\b)/g).map((token, j) => {
                      if (token.startsWith('//') || token.startsWith('/*')) return <span key={j} className="text-slate-400 dark:text-gray-500 italic">{token}</span>;
                      if (token.startsWith('@')) return <span key={j} className="text-amber-600 dark:text-yellow-500 font-medium">{token}</span>;
                      if (token.startsWith("'") || token.startsWith('"')) return <span key={j} className="text-emerald-600 dark:text-green-400">{token}</span>;

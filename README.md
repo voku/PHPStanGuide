@@ -59,6 +59,28 @@ The production-ready files will be in the `dist/` directory.
 npm run preview
 ```
 
+### Check the PHP Examples
+
+Every PHP example is analysed by PHPStan at level max, so you need PHP and Composer for this check:
+
+```bash
+composer install --working-dir=tools/phpstan
+npm run check:examples
+```
+
+The comments in the examples are the expectation:
+
+- A line with `// PHPStan error` must be reported by PHPStan.
+- A line with `// PHPStan error with bleeding edge` must be reported only if bleeding edge is on.
+- A line like `\PHPStan\dumpType($x); // int` must dump exactly this type.
+- Every other line must be free of errors.
+
+The `phpstan.neon` examples only have to be accepted by PHPStan.
+
+If an example needs classes or functions that would only distract the reader, put them into the `setup` field of the code block. The page does not show them, but the Run button copies them as well.
+
+The PHPStan version is pinned in `tools/phpstan/composer.json`. The introduction and the JSON export of the guide state the same version.
+
 ## 🏗️ Project Structure
 
 ```
@@ -66,8 +88,11 @@ PHPStanGuide/
 ├── components/          # React components
 │   ├── CodeBlock.tsx    # Interactive code examples
 │   └── MarkdownRenderer.tsx
+├── public/             # Static files, social-preview.png is rendered from social-preview.svg
 ├── services/           # Service layer (API integrations)
+├── tools/phpstan/      # Checks the PHP examples with PHPStan
 ├── constants.tsx       # Guide content and sections
+├── runnableCode.ts     # Code that the Run button copies
 ├── types.ts           # TypeScript type definitions
 ├── App.tsx            # Main application component
 ├── index.tsx          # Application entry point

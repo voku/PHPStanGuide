@@ -1,0 +1,6 @@
+{
+    "description": "The PHPStan version the guide is checked against. The app shows this version, see PHPSTAN_VERSION in constants.tsx.",
+    "require": {
+        "phpstan/phpstan": "2.4.1"
+    }
+}

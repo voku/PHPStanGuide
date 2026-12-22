@@ -14,6 +14,7 @@ export interface MicroQuiz {
 export interface CodeBlockData {
   language: string;
   code: string;
+  setup?: string; // Declarations the code needs to run, not shown but copied by the Run button
   label?: string;
   explanation?: ReactNode; // Changed to optional for AI fallback
   playgroundUrl?: string;
@@ -55,6 +56,7 @@ export interface GuideExportPayload {
   title: string;
   description: string;
   usage?: string;
+  phpstanVersion: string;
   generatedFrom: string;
   exportedAt?: string;
   bestPractices: GuideExportBestPractice[];

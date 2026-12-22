@@ -468,6 +468,8 @@ const App: React.FC = () => {
                     <CodeBlock 
                       key={idx} 
                       code={block.code} 
+                      language={block.language}
+                      setup={block.setup}
                       label={block.label} 
                       explanation={block.explanation}
                       playgroundUrl={block.playgroundUrl}
