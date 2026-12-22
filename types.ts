@@ -48,6 +48,7 @@ export interface GuideExportExample {
   sectionId: string;
   sectionTitle: string;
   label: string;
+  setup?: string; // Declarations the code needs to run
   code: string;
   explanation?: string;
 }

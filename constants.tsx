@@ -983,21 +983,25 @@ function applyAll(callable $formatter, callable $mutator, callable $reducer): vo
         language: 'php',
         label: 'pure-Closure',
         code: `/**
- * @param pure-Closure(int): string $serialize
+ * @param list<int>                 $ids
+ * @param pure-Closure(int): string $label
+ * @return array<int, string>
  */
-function memoize(\\Closure $serialize, int $id): string {
-    /** @var array<int, string> $cache */
-    static $cache = [];
-    // PHPStan knows $serialize has no side effects, so caching is safe
-    return $cache[$id] ??= $serialize($id);
+function labelsById(array $ids, \\Closure $label): array {
+    $labels = [];
+    foreach ($ids as $id) {
+        // $label has no side effects, so it is safe to skip the call for a repeated ID
+        $labels[$id] ??= $label($id);
+    }
+    return $labels;
 }
 
-echo memoize(fn (int $id): string => "user-$id", 1); // OK
-echo memoize(function (int $id): string { // PHPStan error: echo is a side effect
+$users = labelsById([1, 2, 1], fn (int $id): string => "user-$id"); // OK
+$orders = labelsById([1, 2, 1], function (int $id): string { // PHPStan error: echo is a side effect
     echo $id;
-    return "user-$id";
-}, 1);`,
-        explanation: "`pure-Closure` tells PHPStan the closure has no side effects, enabling stronger reasoning like safe memoization. It is a PHPDoc-only type: the native type stays `\\Closure`."
+    return "order-$id";
+});`,
+        explanation: "`pure-Closure` tells PHPStan the closure has no side effects, so it is safe to skip or repeat a call. It is a PHPDoc-only type: the native type stays `\\Closure`."
       },
       {
         language: 'php',
@@ -2320,7 +2324,7 @@ export const PHPSTAN_BEST_PRACTICES: GuideExportBestPractice[] = [
 export const GUIDE_EXPORT_DATA: GuideExportPayload = {
   title: 'PHPStan Guide JSON Export',
   description: 'A structured reference of the most useful PHPStan PHPDoc types and tags, best practices, and annotated PHP examples. Designed for copy-paste into LLM workflows or AI tooling to provide accurate PHPStan type knowledge.',
-  usage: 'Paste this JSON into your LLM context with a prompt like: "Using the PHPStan type reference below, help me annotate the following PHP code." The `typeCategories` array contains the most useful types and tags with a description and a minimal usage example. It is not complete: see https://phpstan.org/writing-php-code/phpdoc-types and https://phpstan.org/writing-php-code/phpdocs-basics for everything PHPStan supports. All examples were checked with the PHPStan version in `phpstanVersion` at level max. The `examples` array contains longer, real-world annotated PHP snippets grouped by topic. The `bestPractices` array lists concise rules-of-thumb. `allTypes` is a flat list of all type strings for quick lookup.',
+  usage: 'Paste this JSON into your LLM context with a prompt like: "Using the PHPStan type reference below, help me annotate the following PHP code." The `typeCategories` array contains the most useful types and tags with a description and a minimal usage example. It is not complete: see https://phpstan.org/writing-php-code/phpdoc-types and https://phpstan.org/writing-php-code/phpdocs-basics for everything PHPStan supports. All examples were checked with the PHPStan version in `phpstanVersion` at level max. The `examples` array contains longer, real-world annotated PHP snippets grouped by topic. If an example has a `setup`, its `code` needs these declarations before it. The `bestPractices` array lists concise rules-of-thumb. `allTypes` is a flat list of all type strings for quick lookup.',
   phpstanVersion: PHPSTAN_VERSION,
   generatedFrom: 'https://github.com/voku/PHPStanGuide',
   bestPractices: PHPSTAN_BEST_PRACTICES,
@@ -2331,6 +2335,7 @@ export const GUIDE_EXPORT_DATA: GuideExportPayload = {
       sectionId: section.id,
       sectionTitle: section.title,
       label: block.label ?? 'PHP',
+      setup: block.setup,
       code: block.code,
       explanation: typeof block.explanation === 'string' ? block.explanation : undefined
     }))
