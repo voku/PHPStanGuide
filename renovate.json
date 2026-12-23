@@ -2,5 +2,15 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Merge minor and patch npm updates automatically once they are 3 days old and the tests are green. Major updates and GitHub Actions stay manual.",
+      "matchDatasources": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    }
   ]
 }
