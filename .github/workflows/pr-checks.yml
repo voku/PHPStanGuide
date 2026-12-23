@@ -44,7 +44,16 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Static checks
         run: npx tsc --noEmit
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Check PHP examples with PHPStan
+        run: |
+          composer install --working-dir=tools/phpstan --no-interaction --no-progress
+          npm run check:examples
       - name: Production build
         run: npm run build
       - name: Verify output
-        run: test -f dist/index.html
+        run: test -f dist/index.html && test -f dist/social-preview.png
