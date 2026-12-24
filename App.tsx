@@ -11,9 +11,9 @@ import {
   Moon, 
   Sun, 
   GraduationCap,
-  Github,
   Download
 } from 'lucide-react';
+import { Github } from './components/BrandIcons';
 
 const EXPORT_STATUS_RESET_DELAY = 2000;
 const JSON_INDENT_SPACES = 2;
